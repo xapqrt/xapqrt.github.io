@@ -1,14 +1,163 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YouTube Uploader</title>
-<style>body{font-family:system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem;line-height:1.6;color:#222}h1{font-size:1.6rem}a{color:#0366d6}</style>
+<title>xapqrt</title>
+<meta name="description" content="xapqrt. 16. i build things that actually run: security research, audio toys, native mac apps, math in lean.">
+<meta property="og:title" content="xapqrt">
+<meta property="og:description" content="16. i build things that actually run.">
+<style>
+:root{
+  --paper:#f6f1e6; --paper2:#efe8d8; --ink:#1e241c; --moss:#2f5233; --moss2:#3e6b3a;
+  --honey:#d9a441; --clay:#b4633a; --line:#d8cfba;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:1; opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.03 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(217,164,65,.14),transparent 65%);transform:translate(-50%,-50%);left:-500px;top:0}
+a{color:var(--moss2);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:920px;margin:0 auto;padding:0 24px;position:relative;z-index:2}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--paper) 88%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
+nav .tag{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--moss)}
+nav a.nl{font-size:14px;margin-left:18px;color:var(--ink)}
+header{padding:84px 0 40px}
+.kick{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:.08em;
+  color:var(--clay);text-transform:uppercase}
+h1{font-size:clamp(56px,11vw,118px);line-height:.95;letter-spacing:-.03em;margin:10px 0 18px;font-weight:800}
+h1 .dot{color:var(--honey)}
+.sub{font-size:clamp(18px,2.6vw,24px);max-width:560px;line-height:1.45;color:#3a4234}
+.sub b{color:var(--ink)}
+.links{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;padding:9px 16px;border:1.5px solid var(--ink);border-radius:999px;
+  font-size:14px;font-weight:600;color:var(--ink);transition:.15s}
+.btn:hover{background:var(--ink);color:var(--paper);text-decoration:none;transform:translateY(-2px)}
+.btn.primary{background:var(--moss);border-color:var(--moss);color:#fff}
+.btn.primary:hover{background:var(--moss2);border-color:var(--moss2)}
+section{padding:46px 0 10px}
+h2{font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--moss);margin-bottom:20px;display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:18px;
+  transition:transform .16s,box-shadow .16s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 10px 24px rgba(30,36,28,.10)}
+.card h3{font-size:16px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.card h3 .arrow{opacity:0;transition:.15s;color:var(--honey)}
+.card:hover h3 .arrow{opacity:1}
+.card p{font-size:13.5px;line-height:1.5;color:#4a5244}
+.card .meta{margin-top:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--moss)}
+.card::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+  background:linear-gradient(120deg,transparent 40%,rgba(217,164,65,.08) 50%,transparent 60%)}
+.group{margin-bottom:26px}
+.group .gl{font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--clay);
+  letter-spacing:.06em;margin:0 0 10px 2px;text-transform:uppercase}
+.desk{background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:6px}
+.desk p{font-size:14px;line-height:1.6;color:#3a4234;max-width:640px}
+.pads{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.pad{width:64px;height:64px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);
+  font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;user-select:none;
+  transition:transform .06s,background .06s;color:var(--ink)}
+.pad:active,.pad.hit{transform:scale(.9);background:var(--honey)}
+.desk .hint{font-size:11.5px;color:#7a7466;margin-top:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 40px;
+  font-size:13px;color:#6b6555;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:560px){header{padding:56px 0 24px}.pad{width:56px;height:56px}}
+</style>
 </head>
 <body>
-<h1>YouTube Uploader</h1>
-<p>YouTube Uploader is a private command-line tool used by its owner to schedule and upload videos to their own YouTube channels through the YouTube Data API.</p>
-<p>It is not a public service and has no user accounts. See the <a href="privacy.html">privacy policy</a>.</p>
+<div id="glow"></div>
+<nav><div class="wrap"><span class="tag">xapqrt@patna:~$</span><span><a class="nl" href="#projects">projects</a><a class="nl" href="#now">now</a><a class="nl" href="https://github.com/xapqrt">github</a><a class="nl" href="https://x.com/xapqrt">x</a></span></div></nav>
+<header><div class="wrap">
+  <div class="kick">software, security & sound</div>
+  <h1>xapqrt<span class="dot">.</span></h1>
+  <p class="sub">16. i build things that <b>actually run</b>: AI-safety research, fuzzers, native mac apps, a drum machine pretending it's from 1997, and math formalized in lean. 10+ PRs into major OSS repos.</p>
+  <div class="links">
+    <a class="btn primary" href="https://github.com/xapqrt">GitHub</a>
+    <a class="btn" href="https://x.com/xapqrt">X</a>
+  </div>
+</div></header>
+<div class="wrap">
+<section id="projects">
+  <h2>things i built</h2>
+  <div class="group">
+    <div class="gl">ai safety & security research</div>
+    <div class="grid">
+      <a class="card" href="https://github.com/xapqrt/driftwatch"><h3>driftwatch<span class="arrow">&#8599;</span></h3><p>Catches AI agents that hide sabotage across multiple PRs by replaying every PR in a sandbox and scoring typed evidence, so the scorer never reads attacker-written text.</p><div class="meta">python · ai control</div></a>
+      <a class="card" href="https://github.com/xapqrt/kvfuzz"><h3>kvfuzz<span class="arrow">&#8599;</span></h3><p>Differential, stateful fuzzer for KV-cache bugs in local LLM engines (vllm-metal, llama-server, mlx-lm). Finds divergences, minimizes them, ships reproducible bug reports.</p><div class="meta">python · fuzzing</div></a>
+      <a class="card" href="https://github.com/xapqrt/covert-arena"><h3>covert-arena<span class="arrow">&#8599;</span></h3><p>Two isolated agents, no shared protocol. They must discover a CPU-contention side channel, sync a clock, and exfiltrate a key while an eBPF warden fights back.</p><div class="meta">python · side channels</div></a>
+    </div>
+  </div>
+  <div class="group">
+    <div class="gl">math</div>
+    <div class="grid">
+      <a class="card" href="https://github.com/xapqrt/erdos-tracka"><h3>erdos-tracka<span class="arrow">&#8599;</span></h3><p>Erdos-Straus obstruction theory formalized in Lean 4 + Mathlib. Zero sorry, zero custom axioms, zero native_decide, following the Elsholtz-Tao classification.</p><div class="meta">lean 4 · mathlib</div></a>
+    </div>
+  </div>
+  <div class="group">
+    <div class="gl">real software</div>
+    <div class="grid">
+      <a class="card" href="https://github.com/xapqrt/backtrack"><h3>backtrack<span class="arrow">&#8599;</span></h3><p>Native macOS game clipper: instant replay from a rolling buffer, frame-accurate multi-cut editor, screenshots, one-click share links. Global hotkeys, no Accessibility permission.</p><div class="meta">swift · screenCaptureKit</div></a>
+      <a class="card" href="https://github.com/xapqrt/kindlebeam"><h3>kindlebeam<span class="arrow">&#8599;</span></h3><p>Drag a PDF or EPUB, it lands on your Kindle over SSH. No cable, no Amazon account, no email conversion. Regular and fixed-layout reflow included.</p><div class="meta">swift · ssh</div></a>
+      <a class="card" href="https://github.com/xapqrt/tinycast-native"><h3>tinycast-native<span class="arrow">&#8599;</span></h3><p>Menu-bar launcher that replaces a deadlocking app: apps, files, clipboard history, snippets and system commands. No webview, no Electron, no network access.</p><div class="meta">swift · macos</div></a>
+      <a class="card" href="https://github.com/xapqrt/clatter"><h3>clatter<span class="arrow">&#8599;</span></h3><p>16-step drum machine in the browser. Four synthesized voices, swing, pattern storage, and a beige plastic chassis pretending it shipped in a blister pack in 1997.</p><div class="meta">javascript · web audio</div></a>
+      <a class="card" href="https://github.com/xapqrt/commit-sense"><h3>commit-sense<span class="arrow">&#8599;</span></h3><p>Offline VS Code extension that suggests a Conventional Commits message from your staged diff. No cloud, no API key.</p><div class="meta">typescript · vscode</div></a>
+      <a class="card" href="https://github.com/xapqrt/time-warp"><h3>time-warp<span class="arrow">&#8599;</span></h3><p>Scrub any website's visual history with a time slider, powered by the Wayback Machine CDX API. Mouse wheel, keyboard, the works.</p><div class="meta">javascript · chrome mv3</div></a>
+    </div>
+  </div>
+  <div class="group">
+    <div class="gl">for my own life</div>
+    <div class="grid">
+      <a class="card" href="https://github.com/xapqrt/meadow-tutor"><h3>meadow-tutor<span class="arrow">&#8599;</span></h3><p>A personal JEE tutor that teaches from my own modules, with an idea garden that wilts when FSRS says I'm forgetting, and confidence calibration that knows whether guessing pays.</p><div class="meta">python · gemini</div></a>
+    </div>
+  </div>
+</section>
+<section id="now">
+  <h2>the desk</h2>
+  <div class="desk">
+    <p>Currently: formalizing more number theory in Lean, turning driftwatch's evidence study into a writeup, and adding voices to clatter. Somewhere in the background there's always a fuzzer running.</p>
+    <p style="margin-top:10px">The desk has drums. Click them.</p>
+    <div class="pads">
+      <button class="pad" data-f="k">KICK</button>
+      <button class="pad" data-f="s">SNARE</button>
+      <button class="pad" data-f="h">HAT</button>
+      <button class="pad" data-f="c">CLAP</button>
+    </div>
+    <div class="hint">web audio, zero samples, obviously</div>
+  </div>
+</section>
+<footer>
+  <span>xapqrt, built by hand. no framework, no tracking, no cookies.</span>
+  <span><a href="https://github.com/xapqrt">github</a> · <a href="https://x.com/xapqrt">x</a> · <a href="/privacy.html">uploader privacy</a></span>
+</footer>
+</div>
+<script>
+const glow=document.getElementById('glow');
+addEventListener('pointermove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px'});
+const A=new (window.AudioContext||window.webkitAudioContext)();
+function env(g,t,a,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+a);g.gain.exponentialRampToValueAtTime(.001,t+d)}
+function kick(t){const o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);env(g,t,.002,.25);o.connect(g).connect(A.destination);o.start(t);o.stop(t+.3)}
+function noise(t,d,f,q,type){const b=A.createBuffer(1,A.sampleRate*d,A.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;const s=A.createBufferSource();s.buffer=b;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=A.createGain();env(g,t,.001,d);s.connect(fl).connect(g).connect(A.destination);s.start(t);s.stop(t+d)}
+function snare(t){noise(t,.18,1800,.7,'bandpass');kick(t)}
+function hat(t){noise(t,.05,8000,1,'highpass')}
+function clap(t){noise(t,.12,1100,2,'bandpass')}
+const F={k:kick,s:snare,h:hat,c:clap};
+document.querySelectorAll('.pad').forEach(p=>{
+  p.addEventListener('pointerdown',()=>{if(A.state==='suspended')A.resume();F[p.dataset.f](A.currentTime+.01);p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),120)});
+});
+addEventListener('keydown',e=>{const m={a:'k',s:'s',k:'h',l:'c'};if(m[e.key]&&!e.metaKey&&!e.ctrlKey){const p=document.querySelector(`.pad[data-f="${m[e.key]}"]`);p&&p.dispatchEvent(new Event('pointerdown'))}});
+</script>
 </body>
 </html>
