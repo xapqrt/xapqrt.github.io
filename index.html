@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>xapqrt</title>
 <meta name="description" content="xapqrt. software, security & sound. security tools, audio apps and browser extensions, 10+ prs into major oss repositories.">
 <meta name="color-scheme" content="dark">
@@ -53,6 +53,9 @@
   .tl { top: max(16px, env(safe-area-inset-top)); left: 18px; }
   .tl .prompt { color: var(--cream); }
   .tl #status { color: var(--dim); margin-left: .6ch; }
+  .bl .hm { display: none; }
+  .bl { transition: opacity .6s; }
+  .bl.gone { opacity: 0; }
   .tl .cur { display: inline-block; width: .62em; height: 1.05em; background: var(--honey); vertical-align: -0.18em; margin-left: .3ch; animation: blink 1.1s steps(1) infinite; }
   .tr { top: max(16px, env(safe-area-inset-top)); right: 18px; color: var(--dim); }
   .tr button { font: inherit; color: var(--cream); background: none; border: 0; border-bottom: 1px solid rgba(246, 241, 230, .3); padding: 0; cursor: pointer; }
@@ -98,12 +101,15 @@
 
   .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-  @media (max-width: 640px) {
+  @media (max-width: 640px), (pointer: coarse) and (max-height: 500px) {
     html, body { font-size: 12px; }
-    .bl { display: none; }
-    .br { left: 50%; right: auto; transform: translateX(-50%); }
+    .bl { left: 0; right: 0; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px); text-align: center; }
+    .bl .hd { display: none; } .bl .hm { display: inline; }
+    .br { left: 50%; right: auto; transform: translateX(-50%); gap: 10px; }
+    .br button { width: 42px; height: 42px; padding: 10px; }
+    #inject { left: 12px; width: calc(100vw - 24px); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 62px); }
     .tr { top: calc(max(16px, env(safe-area-inset-top)) + 22px); left: 18px; right: auto; }
-    #tip { white-space: normal; width: calc(100vw - 24px); left: 12px !important; top: auto !important; bottom: 64px; transform: none; }
+    #tip { white-space: normal; width: calc(100vw - 24px); left: 12px !important; top: auto !important; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 62px); transform: none; font-size: 13px; padding: 9px 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .grain, .tl .cur { animation: none; }
@@ -119,7 +125,7 @@
 
 <div class="hud tl"><span class="prompt">xapqrt:~$</span><span id="status" class="sr"></span><span class="cur" aria-hidden="true"></span></div>
 <nav class="hud tr" aria-label="site"><a href="boring/">boring mode</a> / <a href="https://github.com/xapqrt" target="_blank" rel="noopener">github</a> / <a href="https://www.linkedin.com/in/vivaan-/" target="_blank" rel="noopener">linkedin</a> / <a href="https://x.com/xapqrt" target="_blank" rel="noopener">x</a> / <button type="button" id="snd" aria-pressed="false">sound off</button></nav>
-<div class="hud bl" aria-hidden="true">drag / scroll / click anything that glows</div>
+<div class="hud bl" id="hint" aria-hidden="true"><span class="hd">drag / scroll / click anything that glows</span><span class="hm">tap what glows / swipe to move around</span></div>
 
 <nav class="hud br" id="areas" aria-label="places">
   <button type="button" data-area="room" title="room" aria-label="whole room" aria-pressed="true"><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
@@ -543,7 +549,7 @@ function fuzzerMain(PURE, V0, self) {
     return a;
   }
 
-  let execs = 0, crashes0 = 0, crashes1 = 0, running = true, timer = 0;
+  let execs = 0, crashes0 = 0, crashes1 = 0, running = true, timer = 0, SLOW = false;
   let lastStats = 0, lastSample = 0, lastPost = 0, lastExecs = 0, eps = 0, pending = null, latest = null;
 
   function post(m) { self.postMessage(m); }
@@ -590,12 +596,13 @@ function fuzzerMain(PURE, V0, self) {
       let c = 0; TARGETS.forEach(f => c += corpus[f].length);
       post({ t: 'stats', execs, eps, corpus: c, crashes0, crashes1, uniq: uniq.size, shapes: seen.size });
     }
-    timer = setTimeout(tick, 14);
+    timer = setTimeout(tick, SLOW ? 60 : 14);
   }
 
   self.onmessage = ev => {
     const m = ev.data || {};
     if (m.t === 'init') {
+      SLOW = !!m.slow;
       const blocks = String(m.config || '').split(/\n(?=\[)/).filter(Boolean);
       blocks.forEach(b => corpus.parseConfig.push(enc(b)));
       corpus.parseConfig.push(enc(String(m.config || '').slice(0, 2400)));
@@ -624,6 +631,7 @@ const PURE = pureLib();
 const CONFIG_TEXT = document.getElementById('rack-config').textContent;
 const RACK = PURE.parseConfig(CONFIG_TEXT);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOBILE = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
 const FONT = '"JetBrains Mono", "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 const TOK = n => PURE.token(n);
 const statusEl = document.getElementById('status');
@@ -644,7 +652,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: 'high-performance' });
 } catch (e) { location.replace('boring/'); throw e; }
-let PR = Math.min(devicePixelRatio || 1, 1.5);
+let PR = Math.min(devicePixelRatio || 1, MOBILE ? 1.35 : 1.5);
 renderer.setPixelRatio(PR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1274,7 +1282,7 @@ function startFuzzer() {
     }
   };
   w.onerror = e => { FUZZ.running = false; fuzzPush('worker error: ' + (e.message || 'unknown'), 'open'); };
-  w.postMessage({ t: 'init', config: CONFIG_TEXT });
+  w.postMessage({ t: 'init', config: CONFIG_TEXT, slow: MOBILE });
   document.addEventListener('visibilitychange', () => { w.postMessage({ t: document.hidden ? 'pause' : 'resume' }); FUZZ.running = !document.hidden; });
 }
 
@@ -2180,7 +2188,7 @@ const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), new THREE.Me
 bulb.position.y = -0.15;
 const lampHead = new THREE.Group(); lampHead.position.copy(LAMP); lampHead.add(shadeOut, shadeIn, shadeTop, bulb); scene.add(lampHead);
 const spot = new THREE.SpotLight(0xe6eef3, 1150, 0, 0.8, 0.8, 2);
-spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0004; spot.shadow.normalBias = 0.03;
+spot.castShadow = true; spot.shadow.mapSize.set(MOBILE ? 512 : 1024, MOBILE ? 512 : 1024); spot.shadow.bias = -0.0004; spot.shadow.normalBias = 0.03;
 spot.shadow.camera.near = 2; spot.shadow.camera.far = 40;
 spot.position.set(LAMP.x, LAMP.y - 0.35, LAMP.z);
 spot.target.position.set(3.0, 9.5, 2.2); scene.add(spot, spot.target);
@@ -3137,14 +3145,14 @@ function tipText(h) {
   switch (d.kind) {
     case 'pad': { const r = (h.id / 4) | 0, c = h.id % 4; return `<b>${VOICE_NAMES[r]}</b> <i>${VAR_NAMES[r][c]}</i>`; }
     case 'synth': return `<b>synth</b> <i>${NOTE[h.id]}</i>`;
-    case 'repo': return `<b>${esc(d.name.replace(/-(a|b)$/, ''))}</b> <i>${focusedKey === keyOf(d) ? 'click to open repo' : 'repo'}</i>`;
+    case 'repo': return `<b>${esc(d.name.replace(/-(a|b)$/, ''))}</b> <i>${focusedKey === keyOf(d) ? (MOBILE ? 'tap again to open repo' : 'click to open repo') : 'repo'}</i>`;
     case 'play': return `<b>${esc(d.name)}</b> <i>${SEQ.playing ? 'stop' : 'play'} drums</i>`;
     case 'sound': return `<b>headphones</b> <i>sound ${HUM ? 'off' : 'on'}</i>`;
     case 'tempo': return `<b>tempo</b> <i>${SEQ.bpm}</i>`;
     case 'inject': return `<b>inject</b> <i>fuzz your input</i>`;
   }
   let tip = typeof d.tip === 'function' ? d.tip() : d.tip;
-  if (d.kind === 'link' && focusedKey === keyOf(d)) tip = 'click to open';
+  if (d.kind === 'link' && focusedKey === keyOf(d)) tip = MOBILE ? 'tap again to open' : 'click to open';
   return `<b>${esc(d.name)}</b>${tip ? ` <i>${esc(tip)}</i>` : ''}`;
 }
 const svgCur = (svg, x, y) => `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${x} ${y}, pointer`;
@@ -3171,6 +3179,7 @@ canvasEl.addEventListener('pointermove', e => {
 });
 canvasEl.addEventListener('pointerleave', () => { ptrInside = false; setHover(null); });
 let down = null;
+canvasEl.addEventListener('pointerdown', () => { const h = document.getElementById('hint'); if (h && MOBILE) h.classList.add('gone'); }, { once: true });
 canvasEl.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now(), type: e.pointerType }; });
 canvasEl.addEventListener('pointerup', e => {
   if (!down) return;
@@ -3296,7 +3305,8 @@ const _box = new THREE.Box3(), _ctr = new THREE.Vector3(), _sz = new THREE.Vecto
 function focusPose(obj, normal) {
   _box.setFromObject(obj); _box.getCenter(_ctr); _box.getSize(_sz);
   const r = Math.max(_sz.x, _sz.y, _sz.z * 0.5) * 0.5;
-  const dist = clamp(r * 2.6 + 1.4, 3.2, 13);
+  const hh = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+  const dist = clamp(Math.max(r * 2.6 + 1.4, (r * 1.25) / Math.tan(hh)), 3.2, 22);
   const toCam = camera.position.clone().sub(_ctr).normalize();
   const n = normal ? normal.clone() : toCam.clone();
   if (n.dot(toCam) < 0) n.negate();
@@ -3310,10 +3320,12 @@ function overviewPose() {
 }
 const AREAS = {
   room: overviewPose,
-  rack: () => ({ pos: V(1.4, 12.8, camera.aspect < 1 ? 24 : 17), tgt: V(0, 11.4, 0) }),
-  desk: () => ({ pos: desk.localToWorld(V(-0.4, DESK_Y + 5.8, camera.aspect < 1 ? 22 : 13.5)), tgt: desk.localToWorld(V(0.4, DESK_Y + 2.1, -0.6)) }),
-  buds: () => ({ pos: V(0.2, 11.4, camera.aspect < 1 ? 20 : 17.2), tgt: V(-2.6, 6.1, 7.4) }),
-  board: () => ({ pos: V(-1.3, 11.6, camera.aspect < 1 ? 20 : 13.8), tgt: V(-6.9, 10.1, 3.6) }),
+  rack: () => ({ pos: V(1.4, 12.8, 17), tgt: V(0, 11.4, 0), hw: 3.1 }),
+  desk: () => camera.aspect < 1
+    ? { pos: desk.localToWorld(V(0.5, DESK_Y + 5.2, 14)), tgt: desk.localToWorld(V(0.5, DESK_Y + 2.4, -1.4)), hw: 4.4 }
+    : { pos: desk.localToWorld(V(-0.4, DESK_Y + 5.8, 13.5)), tgt: desk.localToWorld(V(0.4, DESK_Y + 2.1, -0.6)) },
+  buds: () => ({ pos: V(0.2, 11.4, 17.2), tgt: V(-2.6, 6.1, 7.4), hw: 4.9 }),
+  board: () => ({ pos: V(-1.3, 11.6, 13.8), tgt: V(-6.9, 10.1, 3.6), hw: 4.5 }),
 };
 const AREA_ORDER = ['desk', 'rack', 'buds', 'board'];
 let areaNow = 'room';
@@ -3322,6 +3334,12 @@ function goArea(name, instant = false) {
   if (!AREAS[name]) return;
   areaNow = name; focusedKey = null;
   const p = AREAS[name]();
+  if (p.hw) {
+    // back off until the area fits the screen's width (portrait phones)
+    const hh = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+    const off = p.pos.clone().sub(p.tgt), need = p.hw / Math.tan(hh);
+    if (off.length() < need) p.pos.copy(p.tgt).add(off.setLength(need));
+  }
   if (instant) { interacted = true; camera.position.copy(p.pos); controls.target.copy(p.tgt); camera.lookAt(p.tgt); controls.update(); }
   else flyTo(p.pos, p.tgt, 1.3);
   areaBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.area === name ? 'true' : 'false'));
