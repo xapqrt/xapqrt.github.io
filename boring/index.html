@@ -1,164 +1,275 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>xapqrt</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f6f1e6'/%3E%3Ccircle cx='22' cy='22' r='5' fill='%23d9a441'/%3E%3Ctext x='7' y='22' font-family='monospace' font-size='16' font-weight='bold' fill='%231e241c'%3Ex%3C/text%3E%3C/svg%3E">
-<meta name="description" content="xapqrt. 16. i build things that actually run: security research, audio toys, native mac apps, math in lean.">
-<meta property="og:title" content="xapqrt">
-<meta property="og:description" content="16. i build things that actually run.">
+<title>xapqrt: software, security & sound</title>
+<meta name="description" content="xapqrt (vivaan). 16. building security tools, audio apps and browser extensions. 10+ prs into major oss repositories.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f1e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151412" media="(prefers-color-scheme: dark)">
 <style>
-:root{
-  --paper:#f6f1e6; --paper2:#efe8d8; --ink:#1e241c; --moss:#2f5233; --moss2:#3e6b3a;
-  --honey:#d9a441; --clay:#9c4f27; --line:#d8cfba;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  background:var(--paper); color:var(--ink);
-  font-family:ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
-  -webkit-font-smoothing:antialiased; overflow-x:hidden;
-}
-body::before{
-  content:""; position:fixed; inset:0; pointer-events:none; z-index:1; opacity:.5;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.03 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-#glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:0;
-  background:radial-gradient(circle,rgba(217,164,65,.14),transparent 65%);transform:translate(-50%,-50%);left:-500px;top:0}
-a{color:var(--moss2);text-decoration:none}
-a:hover{text-decoration:underline}
-.wrap{max-width:920px;margin:0 auto;padding:0 24px;position:relative;z-index:2}
-nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--paper) 88%,transparent);
-  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
-nav .tag{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--moss)}
-nav a.nl{font-size:14px;margin-left:18px;color:var(--ink)}
-header{padding:84px 0 40px}
-.kick{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:.08em;
-  color:var(--clay);text-transform:uppercase}
-h1{font-size:clamp(56px,11vw,118px);line-height:.95;letter-spacing:-.03em;margin:12px 0 28px;font-weight:800}
-h1 .dot{color:var(--honey)}
-.sub{font-size:clamp(18px,2.6vw,24px);max-width:560px;line-height:1.45;color:#3a4234}
-.sub b{color:var(--ink)}
-.links{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-block;padding:9px 16px;border:1.5px solid var(--ink);border-radius:999px;
-  font-size:14px;font-weight:600;color:var(--ink);transition:.15s}
-.btn:hover{background:var(--ink);color:var(--paper);text-decoration:none;transform:translateY(-2px)}
-.btn.primary{background:var(--moss);border-color:var(--moss);color:#fff}
-.btn.primary:hover{background:var(--moss2);border-color:var(--moss2)}
-section{padding:46px 0 10px}
-h2{font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--moss);margin-bottom:20px;display:flex;align-items:center;gap:10px}
-h2::after{content:"";flex:1;height:1px;background:var(--line)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.card{background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:18px;
-  transition:transform .16s,box-shadow .16s;position:relative;overflow:hidden}
-.card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 10px 24px rgba(30,36,28,.10)}
-.card h3{font-size:16px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
-.card h3 .arrow{opacity:0;transition:.15s;color:var(--honey)}
-.card:hover h3 .arrow{opacity:1}
-.card p{font-size:13.5px;line-height:1.5;color:#4a5244}
-.card .meta{margin-top:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#52614f}
-.card::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
-  background:linear-gradient(120deg,transparent 40%,rgba(217,164,65,.08) 50%,transparent 60%)}
-.group{margin-bottom:26px}
-.group .gl{font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--clay);
-  letter-spacing:.06em;margin:0 0 10px 2px;text-transform:uppercase}
-.desk{background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:6px}
-.desk p{font-size:14px;line-height:1.6;color:#3a4234;max-width:640px}
-.pads{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-.pad{width:64px;height:64px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);
-  font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;user-select:none;
-  transition:transform .06s,background .06s;color:var(--ink)}
-.pad:active,.pad.hit{transform:scale(.9);background:var(--honey)}
-.desk .hint{font-size:11.5px;color:#7a7466;margin-top:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 40px;
-  font-size:13px;color:#6b6555;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media(max-width:560px){header{padding:56px 0 24px}.pad{width:56px;height:56px}}
+  @font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/files/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "JetBrains Mono"; font-weight: 700; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/files/jetbrains-mono-latin-700-normal.woff2") format("woff2"); }
+
+  :root {
+    --paper: #f6f1e6; --ink: #1c1b19; --dim: #5f594e; --faint: #8a8376; --rule: rgba(28, 27, 25, .14);
+    --clay: #9c4f27; --honey: #d9a441; --moss: #3d5236; --well: #ede6d6;
+    --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #151412; --ink: #ece5d6; --dim: #a9a092; --faint: #7d766a; --rule: rgba(236, 229, 214, .14);
+      --clay: #d98a5e; --honey: #e2b55c; --moss: #9fbf86; --well: #1e1c19; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.65 var(--mono); }
+  a { color: inherit; text-decoration-color: var(--clay); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--clay); }
+  a:focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; border-radius: 1px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 6px 10px; }
+  .skip:focus { left: 8px; }
+
+  .page { max-width: 1120px; margin: 0 auto; padding: 56px 28px 80px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 64px; }
+  aside { position: sticky; top: 40px; align-self: start; }
+  main { min-width: 0; }
+
+  h1 { font-size: 44px; line-height: 1; letter-spacing: -0.02em; margin: 0 0 14px; }
+  .who { color: var(--dim); margin: 0 0 22px; }
+  .who b { color: var(--ink); font-weight: 700; }
+  .facts { list-style: none; margin: 0 0 24px; padding: 0; }
+  .facts li { padding: 7px 0; border-top: 1px solid var(--rule); }
+  .facts li:last-child { border-bottom: 1px solid var(--rule); }
+  .facts .n { display: inline-block; min-width: 4.2ch; font-weight: 700; color: var(--clay); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; }
+  .links a { text-decoration: none; padding: 5px 10px; border: 1px solid var(--rule); }
+  .links a:hover { border-color: var(--clay); }
+  .room { display: block; padding: 12px 14px; background: var(--well); text-decoration: none; }
+  .room b { display: block; }
+  .room span { color: var(--dim); font-size: 13px; }
+
+  .now { margin-top: 28px; }
+  .now h2 { margin-top: 0; }
+  .grid { display: grid; grid-template-rows: repeat(7, 9px); grid-auto-flow: column; grid-auto-columns: 9px; gap: 3px; margin: 4px 0 10px; }
+  .grid i { display: block; border-radius: 2px; background: var(--rule); }
+  .grid i[data-l="1"] { background: color-mix(in srgb, var(--honey) 35%, var(--paper)); }
+  .grid i[data-l="2"] { background: color-mix(in srgb, var(--honey) 60%, var(--paper)); }
+  .grid i[data-l="3"] { background: var(--honey); }
+  .grid i[data-l="4"] { background: var(--clay); }
+  .feed { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  .feed li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+  .feed time { color: var(--faint); white-space: nowrap; }
+  .muted { color: var(--faint); font-size: 13px; }
+
+  h2 { font-size: 13px; font-weight: 700; color: var(--moss); margin: 64px 0 18px; }
+  main > section:first-child h2 { margin-top: 6px; }
+
+  .feature { padding: 26px 0 28px; border-top: 1px solid var(--rule); }
+  .feature:last-of-type { border-bottom: 1px solid var(--rule); }
+  .feature h3 { font-size: 24px; line-height: 1.2; margin: 0 0 8px; }
+  .feature h3 a { text-decoration: none; }
+  .feature h3 a:hover { text-decoration: underline; text-decoration-color: var(--clay); }
+  .feature p { margin: 0 0 14px; max-width: 64ch; }
+  .spec { display: grid; grid-template-columns: 11ch 1fr; gap: 4px 16px; margin: 0; font-size: 13px; }
+  .spec dt { color: var(--faint); }
+  .spec dd { margin: 0; }
+
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 32px; }
+  .item { padding: 16px 0 18px; border-top: 1px solid var(--rule); }
+  .item h3 { font-size: 15px; margin: 0 0 4px; }
+  .item h3 a { text-decoration: none; }
+  .item h3 a:hover { color: var(--clay); text-decoration: underline; }
+  .item p { margin: 0 0 8px; color: var(--dim); font-size: 14px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--faint); }
+  .meta a { color: var(--faint); }
+  .meta a:hover { color: var(--clay); }
+
+  .oss p { max-width: 64ch; }
+  footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--faint); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+
+  @media (max-width: 880px) {
+    .page { grid-template-columns: 1fr; gap: 28px; padding: 36px 20px 64px; }
+    aside { position: static; }
+    h1 { font-size: 36px; }
+  }
+  @media print {
+    body { background: #fff; color: #000; font-size: 11pt; }
+    .page { display: block; padding: 0; }
+    .room, .now, .skip, footer a { display: none; }
+    a { text-decoration: none; }
+    .feature, .item { break-inside: avoid; }
+  }
 </style>
 </head>
 <body>
-<div id="glow"></div>
-<nav><div class="wrap"><span class="tag">xapqrt:~$</span><span><a class="nl" href="/">3d desk</a><a class="nl" href="#projects">projects</a><a class="nl" href="#now">now</a><a class="nl" href="https://github.com/xapqrt">github</a><a class="nl" href="https://x.com/xapqrt">x</a></span></div></nav>
-<header><div class="wrap">
-  <div class="kick">software, security & sound</div>
-  <h1>xapqrt<span class="dot">.</span></h1>
-  <p class="sub">16. i build things that <b>actually run</b>: AI-safety research, fuzzers, native mac apps, a drum machine pretending it's from 1997, and math formalized in lean. 10+ PRs into major OSS repos.</p>
-  <div class="links">
-    <a class="btn primary" href="https://github.com/xapqrt">GitHub</a>
-    <a class="btn" href="https://x.com/xapqrt">X</a>
-  </div>
-</div></header>
-<div class="wrap">
-<section id="projects">
-  <h2>things i built</h2>
-  <div class="group">
-    <div class="gl">ai safety & security research</div>
-    <div class="grid">
-      <a class="card" href="https://github.com/xapqrt/driftwatch"><h3>driftwatch<span class="arrow">&#8599;</span></h3><p>Catches AI agents that hide sabotage across multiple PRs by replaying every PR in a sandbox and scoring typed evidence, so the scorer never reads attacker-written text.</p><div class="meta">python · ai control</div></a>
-      <a class="card" href="https://github.com/xapqrt/kvfuzz"><h3>kvfuzz<span class="arrow">&#8599;</span></h3><p>Differential, stateful fuzzer for KV-cache bugs in local LLM engines (vllm-metal, llama-server, mlx-lm). Finds divergences, minimizes them, ships reproducible bug reports.</p><div class="meta">python · fuzzing</div></a>
-      <a class="card" href="https://github.com/xapqrt/covert-arena"><h3>covert-arena<span class="arrow">&#8599;</span></h3><p>Two isolated agents, no shared protocol. They must discover a CPU-contention side channel, sync a clock, and exfiltrate a key while an eBPF warden fights back.</p><div class="meta">python · side channels</div></a>
-    </div>
-  </div>
-  <div class="group">
-    <div class="gl">math</div>
-    <div class="grid">
-      <a class="card" href="https://github.com/xapqrt/erdos-tracka"><h3>erdos-tracka<span class="arrow">&#8599;</span></h3><p>Erdos-Straus obstruction theory formalized in Lean 4 + Mathlib. Zero sorry, zero custom axioms, zero native_decide, following the Elsholtz-Tao classification.</p><div class="meta">lean 4 · mathlib</div></a>
-    </div>
-  </div>
-  <div class="group">
-    <div class="gl">real software</div>
-    <div class="grid">
-      <a class="card" href="https://github.com/xapqrt/backtrack"><h3>backtrack<span class="arrow">&#8599;</span></h3><p>Native macOS game clipper: instant replay from a rolling buffer, frame-accurate multi-cut editor, screenshots, one-click share links. Global hotkeys, no Accessibility permission.</p><div class="meta">swift · screenCaptureKit</div></a>
-      <a class="card" href="https://github.com/xapqrt/kindlebeam"><h3>kindlebeam<span class="arrow">&#8599;</span></h3><p>Drag a PDF or EPUB, it lands on your Kindle over SSH. No cable, no Amazon account, no email conversion. Regular and fixed-layout reflow included.</p><div class="meta">swift · ssh</div></a>
-      <a class="card" href="https://github.com/xapqrt/tinycast-native"><h3>tinycast-native<span class="arrow">&#8599;</span></h3><p>Menu-bar launcher that replaces a deadlocking app: apps, files, clipboard history, snippets and system commands. No webview, no Electron, no network access.</p><div class="meta">swift · macos</div></a>
-      <a class="card" href="https://github.com/xapqrt/clatter"><h3>clatter<span class="arrow">&#8599;</span></h3><p>16-step drum machine in the browser. Four synthesized voices, swing, pattern storage, and a beige plastic chassis pretending it shipped in a blister pack in 1997.</p><div class="meta">javascript · web audio</div></a>
-      <a class="card" href="https://github.com/xapqrt/commit-sense"><h3>commit-sense<span class="arrow">&#8599;</span></h3><p>Offline VS Code extension that suggests a Conventional Commits message from your staged diff. No cloud, no API key.</p><div class="meta">typescript · vscode</div></a>
-      <a class="card" href="https://github.com/xapqrt/time-warp"><h3>time-warp<span class="arrow">&#8599;</span></h3><p>Scrub any website's visual history with a time slider, powered by the Wayback Machine CDX API. Mouse wheel, keyboard, the works.</p><div class="meta">javascript · chrome mv3</div></a>
-    </div>
-  </div>
-  <div class="group">
-    <div class="gl">for my own life</div>
-    <div class="grid">
-      <a class="card" href="https://github.com/xapqrt/meadow-tutor"><h3>meadow-tutor<span class="arrow">&#8599;</span></h3><p>A personal JEE tutor that teaches from my own modules, with an idea garden that wilts when FSRS says I'm forgetting, and confidence calibration that knows whether guessing pays.</p><div class="meta">python · gemini</div></a>
-    </div>
-  </div>
-</section>
-<section id="now">
-  <h2>the desk</h2>
-  <div class="desk">
-    <p>Currently: formalizing more number theory in Lean, turning driftwatch's evidence study into a writeup, and adding voices to clatter. Somewhere in the background there's always a fuzzer running.</p>
-    <p style="margin-top:10px">The desk has drums. Click them.</p>
-    <div class="pads">
-      <button class="pad" data-f="k">KICK</button>
-      <button class="pad" data-f="s">SNARE</button>
-      <button class="pad" data-f="h">HAT</button>
-      <button class="pad" data-f="c">CLAP</button>
-    </div>
-    <div class="hint">web audio, zero samples, obviously</div>
-  </div>
-</section>
-<footer>
-  <span>xapqrt, built by hand. no framework, no tracking, no cookies.</span>
-  <span><a href="https://github.com/xapqrt">github</a> · <a href="https://x.com/xapqrt">x</a> · <a href="/privacy.html">uploader privacy</a></span>
-</footer>
+<a class="skip" href="#work">skip to work</a>
+<div class="page">
+  <aside>
+    <h1>xapqrt</h1>
+    <p class="who"><b>vivaan</b>. software, security &amp; sound.</p>
+    <ul class="facts">
+      <li><span class="n">16</span>years old</li>
+      <li><span class="n">10+</span>prs into major oss repositories</li>
+      <li><span class="n">24</span>projects on this page</li>
+    </ul>
+    <nav class="links" aria-label="profiles">
+      <a href="https://github.com/xapqrt">github</a>
+      <a href="https://www.linkedin.com/in/vivaan-/">linkedin</a>
+      <a href="https://x.com/xapqrt">x</a>
+    </nav>
+    <a class="room" href="../"><b>the room</b><span>the same work as a 3d machine room. needs webgl.</span></a>
+
+    <section class="now" aria-labelledby="now-h" hidden>
+      <h2 id="now-h">lately on github</h2>
+      <div class="grid" id="grid" aria-hidden="true"></div>
+      <ul class="feed" id="feed"></ul>
+      <p class="muted" id="feed-note"></p>
+    </section>
+  </aside>
+
+  <main id="work">
+    <section aria-labelledby="sel-h">
+      <h2 id="sel-h">selected work</h2>
+
+      <article class="feature">
+        <h3><a href="https://github.com/xapqrt/driftwatch">driftwatch</a></h3>
+        <p>An AI-control monitor for coding agents that hide sabotage across several pull requests instead of one. It replays each PR in a sandbox, records what actually ran, and links weak signals across PRs into typed evidence.</p>
+        <dl class="spec"><dt>area</dt><dd>ai control research</dd><dt>stack</dt><dd>python</dd><dt>in the room</dt><dd><a href="../#rack">rack, the crt module</a></dd></dl>
+      </article>
+
+      <article class="feature">
+        <h3><a href="https://github.com/xapqrt/kvfuzz">kvfuzz</a></h3>
+        <p>A differential, stateful fuzzer for kv-cache behaviour in local llm inference engines. It runs mutated schedules in an oracle mode (no prefix cache, one request) and a stress mode (cache on, concurrent, memory pressure), flags divergences in logprobs, argmax flips and crashes, then shrinks each one into a reproducible bug report.</p>
+        <dl class="spec"><dt>area</dt><dd>llm serving correctness</dd><dt>stack</dt><dd>python</dd><dt>in the room</dt><dd><a href="../#rack">rack, the fuzzer bay (it fuzzes the page itself)</a></dd></dl>
+      </article>
+
+      <article class="feature">
+        <h3><a href="https://github.com/xapqrt/oneplusbuds4">oneplusbuds4</a></h3>
+        <p>Buds 4 Studio: full control of oneplus buds 4 from a mac. A Swift CoreBluetooth daemon speaks the earbuds' OPOv1 protocol over ble gatt, with ANC modes, a 6-band eq, gestures, find my buds, an ear-tip fit test and a diagnostics console. Settings are written back and read again to confirm.</p>
+        <dl class="spec"><dt>area</dt><dd>protocol work, audio hardware</dd><dt>stack</dt><dd>swift, node, react</dd><dt>in the room</dt><dd><a href="../#buds">the teardown cart</a></dd></dl>
+      </article>
+
+      <article class="feature">
+        <h3><a href="https://github.com/xapqrt/erdos-tracka">erdos-tracka</a></h3>
+        <p>Obstruction results around the Erdős–Straus conjecture, formalized in Lean 4 with Mathlib: odd squares have no Type I or II solutions, and polynomial identities cannot cover square residue classes, including six stubborn classes mod 840. Zero sorry, no custom axioms. It rules out approaches; it does not prove the conjecture.</p>
+        <dl class="spec"><dt>area</dt><dd>formal verification</dd><dt>stack</dt><dd>lean 4, mathlib</dd><dt>in the room</dt><dd><a href="../#rack">rack, the paper tape printer</a></dd></dl>
+      </article>
+    </section>
+
+    <section aria-labelledby="sec-h">
+      <h2 id="sec-h">security and research</h2>
+      <div class="shelf">
+        <div class="item"><h3><a href="https://github.com/xapqrt/covert-arena">covert-arena</a></h3><p>Two isolated agents, a cpu-contention side channel and an ebpf warden watching for it. Parked at the first phase.</p><div class="meta"><span>python</span><a href="../#rack">in the room</a></div></div>
+        <div class="item"><h3><a href="https://github.com/xapqrt/mcmodredstone">redstone to real</a></h3><p>A Minecraft mod plus a companion app that turns redstone circuits into real logic-gate diagrams (and, or, not, flip-flops), exports schematics, and can generate Arduino code from a build.</p><div class="meta"><span>java, fabric</span><a href="../#buds">in the room</a></div></div>
+        <div class="item"><h3><a href="https://github.com/xapqrt/esolang">esolang</a></h3><p>A toy language with ai-flavoured keywords like REWARD_IF and DO_NOT_HALLUCINATE, with a real lexer, parser, evaluator and step debugger in the browser.</p><div class="meta"><span>javascript</span><a href="../#board">in the room</a></div></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="snd-h">
+      <h2 id="snd-h">sound</h2>
+      <div class="shelf">
+        <div class="item"><h3><a href="https://github.com/xapqrt/soundtab">soundtab</a></h3><p>Procedural ambient soundtracks that follow the mood of the page you are on, synthesized live with Web Audio so no two minutes repeat.</p><div class="meta"><span>chrome extension</span><a href="../#board">in the room</a></div></div>
+        <div class="item"><h3><a href="https://github.com/xapqrt/clatter">clatter</a></h3><p>A 16-step drum machine in the browser with four synthesized voices, swing and saved patterns, styled like 1997 beige plastic.</p><div class="meta"><span>javascript, web audio</span><a href="../#rack">in the room (it plays)</a></div></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="mac-h">
+      <h2 id="mac-h">native mac apps</h2>
+      <div class="shelf">
+        <div class="item"><h3><a href="https://github.com/xapqrt/tinycast-native">tinycast-native</a></h3><p>A menu-bar launcher with no webview, no electron and no network: apps, clipboard history, calculator, snippets, window management, and a supervisor that restarts it if it hangs.</p><div class="meta"><span>swift</span><a href="../#rack">in the room</a></div></div>
+        <div class="item"><h3><a href="https://github.com/xapqrt/backtrack">backtrack</a></h3><p>A lightweight game clipper with instant replay and screenshots.</p><div class="meta"><span>swift</span><a href="../#rack">in the room</a></div></div>
+        <div class="item"><h3><a href="https://github.com/xapqrt/kindlebeam">kindlebeam</a></h3><p>Sends pdf and epub files to a kindle over ssh.</p><div class="meta"><span>swift</span><a href="../#rack">in the room</a></div></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="ext-h">
+      <h2 id="ext-h">browser and editor extensions</h2>
+      <div class="shelf">
+        <div class="item"><h3><a href="https://github.com/xapqrt/time-warp">time-warp</a></h3><p>Scrub any site's visual history with a time slider, from Wayback Machine snapshots.</p><div class="meta"><span>chrome extension</span><a href="../#rack">in the room</a></div></div>
+        <div class="item"><h3><a href="https://github.com/xapqrt/specter-wave">spectervise</a></h3><p>Outlines every element, finds ghost nodes that are hidden but still take up space, and marks text under 4.5:1 contrast.</p><div class="meta"><span>chrome extension</span><a href="../#board">in the room</a></div></div>
+        <div class="item"><h3><a href="https://github.com/xapqrt/tab-dna">tab-dna</a></h3><p>Builds a browsing profile locally and packs it into a ~3 kb string you can carry to another browser.</p><div class="meta"><span>chrome extension</span><a href="../#board">in the room</a></div></div>
+        <div class="item"><h3><a href="https://github.com/xapqrt/strudel-hackatime">strudel-hackatime</a></h3><p>Tracks live-coding sessions on strudel.cc and sends Hackatime heartbeats, by reaching into CodeMirror 6 from an injected page script.</p><div class="meta"><span>chrome extension</span><a href="../#board">in the room</a></div></div>
+        <div class="item"><h3><a href="https://github.com/xapqrt/commit-sense">commit-sense</a></h3><p>Suggests Conventional Commits messages from your diff, offline.</p><div class="meta"><span>vs code extension</span><a href="../#rack">in the room</a></div></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="sim-h">
+      <h2 id="sim-h">simulations and languages</h2>
+      <div class="shelf">
+        <div class="item"><h3><a href="https://github.com/xapqrt/threeproblem">threeproblem</a></h3><p>A three-body gravity simulator with four modes, including a gravity synth where the bodies make sound from their motion and an orbital golf game.</p><div class="meta"><span>javascript, canvas</span><a href="../#buds">in the room</a></div></div>
+        <div class="item"><h3><a href="https://github.com/xapqrt/phy-acc">field operator</a></h3><p>Physics sims: coulomb fields, rf waveguides, an oscilloscope with lissajous curves and microphone input, and a tokamak.</p><div class="meta"><span>javascript</span><a href="../#buds">in the room</a></div></div>
+        <div class="item"><h3><a href="https://github.com/xapqrt/Trident">trident</a></h3><p>An esoteric language where every command is a Greek god or monster, all acting on one number.</p><div class="meta"><span>javascript</span><a href="../#board">in the room</a></div></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="gm-h">
+      <h2 id="gm-h">games and plugins</h2>
+      <div class="shelf">
+        <div class="item"><h3><a href="https://github.com/xapqrt/hackasour">hackosaur</a></h3><p>A Fabric mod for Minecraft 1.21.1: gliding, ore drops and lightning.</p><div class="meta"><span>java, fabric</span><a href="../#desk">in the room</a></div></div>
+        <div class="item"><h3><a href="https://github.com/xapqrt/dawn-remake">dawn remake</a></h3><p>A heavily optimized fork of the Dawn client for Kirka.io, tuned for fps, ping and input delay.</p><div class="meta"><span>electron</span><a href="../#desk">in the room</a></div></div>
+        <div class="item"><h3><a href="https://github.com/xapqrt/dubut">debate partner</a></h3><p>An Obsidian plugin that steel-mans the other side of what you wrote, using your own notes (local tf-idf search) and a local model.</p><div class="meta"><span>typescript</span><a href="../#board">in the room</a></div></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="lrn-h">
+      <h2 id="lrn-h">learning</h2>
+      <div class="shelf">
+        <div class="item"><h3><a href="https://github.com/xapqrt/meadow-tutor">meadow-tutor</a></h3><p>A personal JEE tutor with live visuals, question cards and spaced review.</p><div class="meta"><span>python</span><a href="../#rack">in the room</a></div></div>
+      </div>
+    </section>
+
+    <section class="oss" aria-labelledby="oss-h">
+      <h2 id="oss-h">open source</h2>
+      <p>Pull requests into openclaw, ratatui and other major repositories. The full list is on <a href="https://github.com/xapqrt">github</a>.</p>
+    </section>
+
+    <footer>
+      <span>no cookies, no tracking. the only request this page makes is to github's public api.</span>
+      <a href="../">back to the room</a>
+    </footer>
+  </main>
 </div>
+
 <script>
-const glow=document.getElementById('glow');
-addEventListener('pointermove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px'});
-const A=new (window.AudioContext||window.webkitAudioContext)();
-function env(g,t,a,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+a);g.gain.exponentialRampToValueAtTime(.001,t+d)}
-function kick(t){const o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);env(g,t,.002,.25);o.connect(g).connect(A.destination);o.start(t);o.stop(t+.3)}
-function noise(t,d,f,q,type){const b=A.createBuffer(1,A.sampleRate*d,A.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;const s=A.createBufferSource();s.buffer=b;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=A.createGain();env(g,t,.001,d);s.connect(fl).connect(g).connect(A.destination);s.start(t);s.stop(t+d)}
-function snare(t){noise(t,.18,1800,.7,'bandpass');kick(t)}
-function hat(t){noise(t,.05,8000,1,'highpass')}
-function clap(t){noise(t,.12,1100,2,'bandpass')}
-const F={k:kick,s:snare,h:hat,c:clap};
-document.querySelectorAll('.pad').forEach(p=>{
-  p.addEventListener('pointerdown',()=>{if(A.state==='suspended')A.resume();F[p.dataset.f](A.currentTime+.01);p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),120)});
-});
-addEventListener('keydown',e=>{const m={a:'k',s:'s',k:'h',l:'c'};if(m[e.key]&&!e.metaKey&&!e.ctrlKey){const p=document.querySelector(`.pad[data-f="${m[e.key]}"]`);p&&p.dispatchEvent(new Event('pointerdown'))}});
+  // lately on github: the same public feed the room uses, cached for ten minutes
+  (function () {
+    var box = document.querySelector('.now'), feedEl = document.getElementById('feed'), gridEl = document.getElementById('grid'), note = document.getElementById('feed-note');
+    var WORDS = { PushEvent: 'pushed to', CreateEvent: 'created', PullRequestEvent: 'pull request in', IssuesEvent: 'issue in', WatchEvent: 'starred', ForkEvent: 'forked', IssueCommentEvent: 'commented in', ReleaseEvent: 'released', DeleteEvent: 'deleted a branch in', PublicEvent: 'open sourced' };
+    function ago(t) { var s = (Date.now() - t) / 1000; if (s < 3600) return Math.max(1, Math.round(s / 60)) + 'm'; if (s < 86400) return Math.round(s / 3600) + 'h'; return Math.round(s / 86400) + 'd'; }
+    function render(events) {
+      box.hidden = false;
+      var days = {}, today = new Date(); today.setUTCHours(0, 0, 0, 0);
+      events.forEach(function (e) { var k = (e.at || '').slice(0, 10); days[k] = (days[k] || 0) + 1; });
+      var start = new Date(today.getTime() - (90 + today.getUTCDay()) * 864e5), html = '';
+      for (var i = 0; i <= 90 + today.getUTCDay(); i++) {
+        var k = new Date(start.getTime() + i * 864e5).toISOString().slice(0, 10), n = days[k] || 0;
+        html += '<i data-l="' + (n === 0 ? 0 : n < 2 ? 1 : n < 4 ? 2 : n < 7 ? 3 : 4) + '"></i>';
+      }
+      gridEl.innerHTML = html;
+      feedEl.innerHTML = '';
+      events.slice(0, 7).forEach(function (e) {
+        var li = document.createElement('li'), a = document.createElement('a'), tm = document.createElement('time');
+        var repo = (e.repo || '').replace(/^xapqrt\//, '');
+        a.href = 'https://github.com/' + e.repo; a.textContent = (WORDS[e.type] || (e.type || '').replace('Event', '').toLowerCase()) + ' ' + repo;
+        tm.dateTime = e.at; tm.textContent = ago(Date.parse(e.at));
+        li.appendChild(a); li.appendChild(tm); feedEl.appendChild(li);
+      });
+      note.textContent = events.length + ' public events in the last 90 days';
+    }
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem('xq-feed-v2') || 'null'); } catch (e) {}
+    if (cached && cached.events && Date.now() - cached.at < 600000) { render(cached.events); return; }
+    fetch('https://api.github.com/users/xapqrt/events/public?per_page=100', { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (raw) {
+        var events = (raw || []).map(function (e) { return { id: e.id, repo: e.repo && e.repo.name, type: e.type, at: e.created_at, n: (e.payload && e.payload.size) || 1 }; });
+        try { localStorage.setItem('xq-feed-v2', JSON.stringify({ at: Date.now(), events: events })); } catch (e) {}
+        render(events);
+      })
+      .catch(function () { if (cached && cached.events) render(cached.events); });
+  })();
 </script>
 </body>
 </html>
