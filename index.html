@@ -3057,6 +3057,81 @@ hit(mouse, { kind: 'repo', name: 'dawn-remake', repo: 'dawn-remake', mat: mouse.
   blob(tbl, 0.05, Y + 0.003, -0.55, 0.9, 0.9, 0.6);
 }
 
+/* ---------- desk lamp: on by default, click to switch ---------- */
+const DESKLAMP = { on: true, level: 0 };
+{
+  const lampG = new THREE.Group(); lampG.position.set(-6.75, DESK_Y, -2.55); lampG.rotation.y = 1.0; desk.add(lampG);
+  const black = std({ color: 0x1d1c1a, roughness: 0.42, metalness: 0.55, emissive: 0x000000 });
+  const brass = std({ color: col('#b08a4a'), roughness: 0.3, metalness: 0.9 });
+  const enamel = std({ color: col('#e6dfcd'), roughness: 0.35, metalness: 0.1, side: THREE.FrontSide });
+  const parts = [];
+  const add = (m, parent = lampG) => { m.castShadow = true; m.receiveShadow = true; parent.add(m); parts.push(m); return m; };
+  // weighted base and switch
+  const base = add(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.56, 0.16, 32), black)); base.position.y = 0.08;
+  const sw = add(new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.08, 0.1, 2, 0.02), brass)); sw.position.set(0.28, 0.18, 0.18);
+  const pivot = add(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.28, 16).rotateZ(Math.PI / 2), brass)); pivot.position.y = 0.26;
+  // a rod between two points, as a cylinder
+  const rod = (a, b, r, m) => {
+    const dir = b.clone().sub(a), len = dir.length();
+    const c = add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), m));
+    c.position.copy(a).addScaledVector(dir, 0.5);
+    c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    return c;
+  };
+  const p0 = new THREE.Vector3(0, 0.26, 0), elbow = new THREE.Vector3(0, 2.95, 1.0), tip = new THREE.Vector3(0, 3.25, 3.55);
+  for (const x of [-0.07, 0.07]) {
+    rod(p0.clone().setX(x), elbow.clone().setX(x), 0.026, black);
+    rod(elbow.clone().setX(x), tip.clone().setX(x), 0.024, black);
+  }
+  // tension springs alongside each arm
+  rod(p0.clone().add(new THREE.Vector3(0, 0.25, -0.12)), elbow.clone().add(new THREE.Vector3(0, -0.45, -0.1)), 0.035, brass);
+  rod(elbow.clone().add(new THREE.Vector3(0, 0.12, 0.1)), tip.clone().add(new THREE.Vector3(0, 0.12, -0.7)), 0.03, brass);
+  const knuckle = add(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.26, 16).rotateZ(Math.PI / 2), brass)); knuckle.position.copy(elbow);
+  // head: enamel shade aimed down at the desk
+  const head = new THREE.Group(); head.position.copy(tip); head.rotation.x = 0.55; lampG.add(head);
+  const hinge = add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.24, 14).rotateZ(Math.PI / 2), brass), head);
+  const cap = add(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.26, 24), enamel), head); cap.position.y = -0.14;
+  const shade = add(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.52, 0.62, 32, 1, true), enamel), head); shade.position.y = -0.57;
+  const innerMat = std({ color: 0xf2ece0, roughness: 0.6, side: THREE.BackSide, emissive: 0x000000 });
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.51, 0.6, 32, 1, true), innerMat); inner.position.y = -0.57; head.add(inner);
+  const bulbMat = new THREE.MeshBasicMaterial({ color: 0x222222, toneMapped: false });
+  const bulbD = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), bulbMat); bulbD.position.y = -0.55; head.add(bulbD);
+  // the light itself: a warm cone on the desk, and a little spill into the room
+  const lampSpot = new THREE.SpotLight(0xffc88a, 0, 0, 0.95, 0.75, 2);
+  lampSpot.position.set(0, -0.6, 0); head.add(lampSpot);
+  const lampTarget = new THREE.Object3D(); lampTarget.position.set(-2.4, DESK_Y, 0.9); desk.add(lampTarget); lampSpot.target = lampTarget;
+  const spill = new THREE.PointLight(0xffb878, 0, 22, 2); spill.position.set(0, -0.35, 0); head.add(spill);
+  blob(desk, -6.75, DESK_Y + 0.004, -2.55, 1.3, 1.3, 0.7);
+  // a soft pool on the desk under the lamp
+  const pool = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: blobTex, color: 0xffd9a0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+  pool.position.set(-3.1, DESK_Y + 0.006, 0.5); pool.scale.set(5.5, 1, 4.2); pool.renderOrder = 2; desk.add(pool);
+  const desc = { kind: 'lamp', name: 'desk lamp', mat: black };
+  parts.forEach(m => hit(m, desc));
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.0, 1.3), MAT.hidden); box.position.copy(tip).add(new THREE.Vector3(0, -0.45, 0.25)); box.visible = false; lampG.add(box); hit(box, desc);
+  DESKLAMP.apply = f => {
+    lampSpot.intensity = 70 * f;
+    spill.intensity = 55 * f;
+    bulbMat.color.setRGB(0.12 + 2.6 * f, 0.1 + 2.1 * f, 0.08 + 1.4 * f);
+    innerMat.emissive.setRGB(0.55 * f, 0.42 * f, 0.26 * f);
+    pool.material.opacity = 0.16 * f;
+  };
+  DESKLAMP.apply(0);
+  let shown = -1;
+  updaters.push((t, dt) => {
+    const target = DESKLAMP.on && bootAt >= 0 && t - bootAt > 1.1 ? 1 : 0;
+    DESKLAMP.level += (target - DESKLAMP.level) * Math.min(1, dt * (target ? 9 : 14));
+    if (Math.abs(DESKLAMP.level - shown) > 0.002) { shown = DESKLAMP.level; DESKLAMP.apply(shown); }
+  });
+}
+function toggleDeskLamp() {
+  DESKLAMP.on = !DESKLAMP.on;
+  if (audio()) { // a little switch click
+    const t = AC.currentTime + 0.003, n = noiseSrc(t, 0.02), bp = AC.createBiquadFilter(), g = AC.createGain();
+    bp.type = 'bandpass'; bp.frequency.value = DESKLAMP.on ? 3200 : 2600; bp.Q.value = 2; env(g, t, 0.25, 0.025, 0.0005);
+    n.connect(bp).connect(g).connect(BUS);
+  }
+}
+
 /* ---------- finalize instanced parts and LEDs ---------- */
 for (const k of Object.keys(INST)) {
   const list = INST[k]; if (!list.length) continue;
@@ -3150,6 +3225,7 @@ function tipText(h) {
     case 'sound': return `<b>headphones</b> <i>sound ${HUM ? 'off' : 'on'}</i>`;
     case 'tempo': return `<b>tempo</b> <i>${SEQ.bpm}</i>`;
     case 'inject': return `<b>inject</b> <i>fuzz your input</i>`;
+    case 'lamp': return `<b>desk lamp</b> <i>turn ${DESKLAMP.on ? 'off' : 'on'}</i>`;
   }
   let tip = typeof d.tip === 'function' ? d.tip() : d.tip;
   if (d.kind === 'link' && focusedKey === keyOf(d)) tip = MOBILE ? 'tap again to open' : 'click to open';
@@ -3191,7 +3267,7 @@ canvasEl.addEventListener('pointerup', e => {
   const h = pick((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   if (!h) { setHover(null); stepOut(); return; }
   ptrPx.x = e.clientX; ptrPx.y = e.clientY;
-  const immediate = ['pad', 'play', 'rec', 'clear', 'tempo', 'inject', 'synth', 'sound'].includes(h.d.kind);
+  const immediate = ['pad', 'play', 'rec', 'clear', 'tempo', 'inject', 'synth', 'sound', 'lamp'].includes(h.d.kind);
   if (immediate) { activate(h); if (type !== 'mouse') { setHover(h); placeTip(); } return; }
   const key = keyOf(h.d);
   if (focusedKey === key && !FLY.on) { activate(h); return; }
@@ -3221,6 +3297,7 @@ function activate(h) {
     }
     case 'inject': FUZZ.press = 1; openInject(); break;
     case 'synth': synthNote(h.id); break;
+    case 'lamp': toggleDeskLamp(); tipEl.innerHTML = tipText(h); break;
     case 'sound': setHum(!HUM); tipEl.innerHTML = tipText(h); break;
   }
 }
