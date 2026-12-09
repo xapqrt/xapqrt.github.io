@@ -1,0 +1,19 @@
+# xapqrt
+
+Vivaan (xapqrt), class-11 student in Patna, India, preparing for JEE. Builds AI, developer and security tools in Python, JavaScript and TypeScript, and runs an automated YouTube Shorts pipeline.
+
+## Projects
+- [FreeHand](https://github.com/xapqrt/FreeHand): agent harness that leaves the decisions to the model; ~200-word prompt, one bash tool, self-editing context, and a meter for context, cost and time.
+- [kvfuzz](https://github.com/xapqrt/kvfuzz): differential, stateful fuzzer for KV-cache behavior in local LLM inference engines (vllm-metal, llama-server, mlx-lm).
+- [erdos-tracka](https://github.com/xapqrt/erdos-tracka): the Erdos-Straus equation in Lean 4 + Mathlib, polynomial and odd-square obstructions, zero sorry.
+- [driftwatch](https://github.com/xapqrt/driftwatch): runtime-evidence monitor for sabotage an untrusted coding agent spreads across PRs (AI control research prototype).
+- [kindlebeam](https://github.com/xapqrt/kindlebeam): native macOS app that puts a PDF or EPUB on a Kindle over SSH. No cable, no Amazon account, no email conversion.
+- [tinycast-native](https://github.com/xapqrt/tinycast-native): native macOS menu-bar launcher, apps, files, clipboard history, quicklinks, snippets. No webview, no Electron, no network.
+- [clatter](https://github.com/xapqrt/clatter): 16-step browser drum machine with synthesized voices and a 1997 plastic chassis look.
+- [covert-arena](https://github.com/xapqrt/covert-arena): zero-handshake covert-channel containment arena (AI security research, phase 1a).
+- [meadow-tutor](https://github.com/xapqrt/meadow-tutor): personal JEE tutor that teaches from your own modules with live visuals, question cards and spaced review.
+- [oneplusbuds4](https://github.com/xapqrt/oneplusbuds4): OnePlus Buds 4 control app.
+
+## Site
+- [Home](https://xapqrt.github.io/): portfolio and project index.
+- [Privacy](https://xapqrt.github.io/privacy.html): privacy note.
