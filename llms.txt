@@ -3,6 +3,11 @@
 Vivaan (xapqrt), class-11 student in Patna, India, preparing for JEE. Builds AI, developer and security tools in Python, JavaScript and TypeScript, and runs an automated YouTube Shorts pipeline.
 
 ## Projects
+- [provslice](https://github.com/xapqrt/provslice): zero-LLM execution-lineage graph: a hash-chained provenance DAG routes cross-boundary forensic context to fast blocking monitors for multi-agent coding agents.
+- [modelwatch](https://github.com/xapqrt/modelwatch): verify which LLM an API endpoint actually serves, via single-token behavioral fingerprinting (JS divergence), no logits or weights needed.
+- [voicebreak](https://github.com/xapqrt/voicebreak): red-team bench for ASR-fronted voice agents: canary probes through the TTS-ASR-LLM pipeline, free CPU stack.
+- [incident-evals](https://github.com/xapqrt/incident-evals): small, open, compute-light replications of OpenAI's public misalignment reports.
+- [research-log](https://github.com/xapqrt/research-log): daily notes on AI research: open gaps a solo dev can actually test.
 - [FreeHand](https://github.com/xapqrt/FreeHand): agent harness that leaves the decisions to the model; ~200-word prompt, one bash tool, self-editing context, and a meter for context, cost and time.
 - [kvfuzz](https://github.com/xapqrt/kvfuzz): differential, stateful fuzzer for KV-cache behavior in local LLM inference engines (vllm-metal, llama-server, mlx-lm).
 - [erdos-tracka](https://github.com/xapqrt/erdos-tracka): the Erdos-Straus equation in Lean 4 + Mathlib, polynomial and odd-square obstructions, zero sorry.
